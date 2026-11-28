@@ -1,91 +1,383 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Search SFU Courses</title>
+
+    <title>Search SFU Courses | SFU Summit</title>
 
     <script src="/js/course-search.js" defer></script>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f5f5f5;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f5f5;
+            color: #222;
             margin: 0;
-            padding: 0;        
         }
 
-        h1 {
-            color: #a6192e;
+        .search-hero {
+            background: white;
+            border-bottom: 1px solid #ddd;
+            padding: 55px 20px;
         }
 
-        .search {
-            background-color: white;
+        .search-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            background: #fce5eb;
+            color: #a80028;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            padding: 8px 14px;
+            border-radius: 20px;
+            margin-bottom: 18px;
+        }
+
+        .page-heading {
+            margin-bottom: 30px;
+        }
+
+        .page-heading h1 {
+            font-size: clamp(30px, 5vw, 42px);
+            letter-spacing: -1.5px;
+            margin: 0 0 12px;
+        }
+
+        .page-heading p {
+            font-size: 15px;
+            color: #777;
+            margin: 0;
+        }
+
+        #courseForm {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.2fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        #courseForm input,
+        #courseForm select {
+            width: 100%;
+            height: 46px;
+            padding: 10px 14px;
+            background: white;
             border: 1px solid #ddd;
-            padding: 20px;
+            border-radius: 7px;
+            font-size: 15px;
+            color: #222;
+            outline: none;
         }
 
-        input, select, button {
-            padding: 8px;
-            margin: 5px;
+        #courseForm input:focus,
+        #courseForm select:focus {
+            border-color: #cc0633;
+            box-shadow: 0 0 0 3px rgba(204, 6, 51, 0.08);
         }
 
-        .course-card {
+        #courseForm button {
+            height: 46px;
+            background: #cc0633;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            padding: 0 24px;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        #courseForm button:hover {
+            background: #a80028;
+        }
+
+        .results {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 40px 20px 60px;
+        }
+
+        .results-heading {
+            margin-bottom: 25px;
+        }
+
+        .results-heading h2 {
+            font-size: 26px;
+            margin: 0 0 8px;
+        }
+
+        .results-heading p {
+            font-size: 14px;
+            color: #777;
+            margin: 0;
+        }
+
+        #searchStatus {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            margin: 0 0 18px;
+        }
+
+        #searchStatus:empty {
+            display: none;
+        }
+
+        #courseResults {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        #courseResults:empty::before {
+            content: "Course sections will appear here.";
+            display: block;
+            background: white;
+            border: 1px dashed #d5d5d5;
+            border-radius: 8px;
+            padding: 30px 20px;
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+        }
+
+        #courseResults .course-card {
+            background: white;
             border: 1px solid #ddd;
-            padding: 15px;
-            margin-top: 10px;
+            border-left: 4px solid #a80028;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 0;
+            transition: box-shadow 0.2s;
+        }
+
+        #courseResults .course-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        #courseResults h2,
+        #courseResults h3,
+        #courseResults h4 {
+            color: #222;
+            font-size: 19px;
+            margin: 0 0 12px;
+        }
+
+        #courseResults p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #666;
+            margin: 8px 0 15px;
+        }
+
+        #courseResults button {
+            background: white;
+            color: #cc0633;
+            border: 1px solid #cc0633;
+            border-radius: 6px;
+            padding: 10px 16px;
+            margin: 4px 8px 4px 0;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #courseResults button:hover {
+            background: #cc0633;
+            color: white;
+        }
+
+        #courseResults button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #courseResults a {
+            color: #a80028;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        #courseResults a:hover {
+            text-decoration: underline;
+        }
+
+        #courseResults table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin-top: 18px;
+        }
+
+        #courseResults th {
+            background: #f5f5f5;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        #courseResults td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        #courseResults tr:last-child td {
+            border-bottom: none;
+        }
+
+        @media (max-width: 800px) {
+            #courseForm {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            #courseForm button {
+                grid-column: 1 / -1;
+            }
+
+            #courseResults .course-card {
+                overflow-x: auto;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .search-hero {
+                padding: 35px 20px;
+            }
+
+            #courseForm {
+                grid-template-columns: 1fr;
+            }
+
+            .results {
+                padding-top: 30px;
+            }
+
+            #courseResults .course-card {
+                padding: 18px;
+            }
         }
     </style>
 </head>
 
 <body>
-   
-<div id="navbar-container"></div>
+    <div id="navbar-container"></div>
     <script>
         fetch("/")
             .then(response => response.text())
             .then(html => {
                 const page = new DOMParser().parseFromString(html, "text/html");
                 const navbar = page.querySelector("header.navbar");
-
+    
                 if (navbar) {
                     document.getElementById("navbar-container").replaceWith(navbar);
                 }
             })
             .catch(error => console.error("Navbar error:", error));
-    </script>
-    <h1>Search SFU Courses</h1>
-    <p>Find available courses and sections at SFU.</p>
+    </script>    
+    <main>
+        <section class="search-hero">
 
-    <div class="search">
+            <div class="search-container">
 
-        <form id="courseForm">
+                <div class="page-heading">
 
-            <label for="year">Year</label>
-            <input type="number" id="year" value="2026" required>
+                    <span class="eyebrow">
+                        SFU COURSE DIRECTORY
+                    </span>
 
-            <label for="term">Term</label>
-            <select id="term">
-                <option value="fall">Fall</option>
-                <option value="spring">Spring</option>
-                <option value="summer">Summer</option>
-            </select>
+                    <h1>Find your next course.</h1>
 
-            <label for="department">Department</label>
-            <input type="text" id="department" value="CMPT" required>
+                    <p>
+                        Search available courses and explore their sections.
+                    </p>
 
-            <label for="course">Course</label>
-            <input type="text" id="course" value="276" required>
+                </div>
 
-            <button type="submit">Search</button>
+                <form id="courseForm">
 
-        </form>
+                    <div class="form-group">
+                        <label for="year">Year</label>
+                        <input type="number"
+                               id="year"
+                               value="2026"
+                               required>
+                    </div>
 
-        <p id="searchStatus"></p>
-        <div id="courseResults"></div>
+                    <div class="form-group">
+                        <label for="term">Term</label>
 
-    </div>
+                        <select id="term">
+                            <option value="fall">Fall</option>
+                            <option value="spring">Spring</option>
+                            <option value="summer">Summer</option>
+                        </select>
+                    </div>
 
+                    <div class="form-group">
+                        <label for="department">Department</label>
+
+                        <input type="text"
+                               id="department"
+                               value="CMPT"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="course">Course</label>
+
+                        <input type="text"
+                               id="course"
+                               value="276"
+                               required>
+                    </div>
+
+                    <button type="submit">
+                        Search Courses
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <section class="results">
+
+            <div class="results-heading">
+
+                <h2>Course Results</h2>
+
+                <p>
+                    Explore available courses and their sections.
+                </p>
+
+            </div>
+            <p id="searchStatus" aria-live="polite"></p>
+            <div id="courseResults"></div>
+        </section>
+    </main>
 </body>
 </html>

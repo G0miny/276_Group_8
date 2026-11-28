@@ -1,68 +1,433 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/css/planner.css?v=2">
+
+    <title>Course Planner | SFU Summit</title>
+
+    <link rel="stylesheet" href="/css/planner.css?v=3">
     <script src="/js/planner.js?v=2" defer></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f5f5;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #222;
+        }
+
+        .planner-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px 50px;
+        }
+
+        .planner-heading {
+            margin-bottom: 28px;
+        }
+
+        .planner-heading h1 {
+            color: #222;
+            font-size: 36px;
+            letter-spacing: -1px;
+            margin: 0 0 10px;
+        }
+
+        .planner-heading p {
+            color: #777;
+            font-size: 15px;
+            margin: 0;
+        }
+
+        .planner-container .planner-card {
+            max-width: none;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 0 0 22px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        }
+
+        .planner-card h2 {
+            font-size: 23px;
+            color: #222;
+            margin: 0 0 8px;
+        }
+
+        .section-description {
+            font-size: 14px;
+            color: #777;
+            margin: 0 0 22px;
+        }
+
+        .planner-container #courseForm {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+            gap: 15px;
+            align-items: end;
+            margin: 20px 0 25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .planner-container #courseForm input,
+        .planner-container #courseForm select {
+            width: 100%;
+            height: 44px;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            font-size: 15px;
+            color: #222;
+            margin: 0;
+            outline: none;
+        }
+
+        .planner-container #courseForm input:focus,
+        .planner-container #courseForm select:focus {
+            border-color: #cc0633;
+            box-shadow: 0 0 0 3px rgba(204, 6, 51, 0.08);
+        }
+
+        .planner-container #courseForm button {
+            height: 44px;
+            background: #cc0633;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            margin: 0;
+        }
+
+        .planner-container #courseForm button:hover {
+            background: #a80028;
+        }
+
+        #searchStatus,
+        #savedStatus {
+            font-size: 13px;
+            font-weight: 600;
+            color: #777;
+            margin: 15px 0;
+        }
+
+        #searchStatus:empty,
+        #savedStatus:empty {
+            display: none;
+        }
+
+        #courseResults,
+        #savedCourses {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .planner-container #courseResults .course-card,
+        .planner-container #savedCourses .course-card {
+            background: #fafafa;
+            border: 1px solid #ddd;
+            border-left: 4px solid #a80028;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 0;
+            transition: box-shadow 0.2s;
+        }
+
+        #courseResults .course-card:hover,
+        #savedCourses .course-card:hover {
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+        }
+
+        #courseResults h2,
+        #courseResults h3,
+        #courseResults h4,
+        #savedCourses h2,
+        #savedCourses h3,
+        #savedCourses h4 {
+            font-size: 17px;
+            font-weight: bold;
+            color: #222;
+            margin: 0 0 10px;
+        }
+
+        #courseResults p,
+        #savedCourses p {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+            margin: 8px 0 14px;
+        }
+
+        .planner-container #courseResults button,
+        .planner-container #savedCourses button {
+            background: #cc0633;
+            color: white;
+            border: 1px solid #cc0633;
+            border-radius: 6px;
+            padding: 9px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 4px 8px 4px 0;
+            transition: background 0.2s;
+        }
+
+        .planner-container #courseResults button:hover,
+        .planner-container #savedCourses button:hover {
+            background: #a80028;
+            border-color: #a80028;
+        }
+
+        .planner-container #courseResults button:first-of-type,
+        .planner-container #savedCourses button {
+            background: white;
+            color: #cc0633;
+        }
+
+        .planner-container #courseResults button:first-of-type:hover,
+        .planner-container #savedCourses button:hover {
+            background: #fce5eb;
+            color: #a80028;
+        }
+
+        .planner-container #courseResults button:disabled,
+        .planner-container #savedCourses button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #savedCourses:empty::before {
+            content: "No courses selected. Add a course to start building your timetable.";
+            display: block;
+            text-align: center;
+            background: #fafafa;
+            border: 1px dashed #ddd;
+            border-radius: 8px;
+            padding: 25px 15px;
+            color: #777;
+            font-size: 14px;
+        }
+
+        .timetable-wrapper {
+            overflow-x: auto;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+        }
+
+        .planner-container .timetable-wrapper table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .planner-container .timetable-wrapper th {
+            background: #f5f5f5;
+            color: #333;
+            font-weight: bold;
+            text-align: left;
+            padding: 15px 18px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .planner-container .timetable-wrapper td {
+            padding: 16px 18px;
+            border-bottom: 1px solid #eee;
+            vertical-align: top;
+        }
+
+        .timetable-wrapper th:first-child {
+            width: 20%;
+        }
+
+        .timetable-wrapper td:first-child {
+            font-weight: bold;
+            color: #a80028;
+        }
+
+        .timetable-wrapper tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .timetable-wrapper tbody tr:nth-child(even) {
+            background: #fafafa;
+        }
+
+        .timetable-wrapper tbody tr:hover {
+            background: #fceff2;
+        }
+
+        @media (max-width: 850px) {
+            .planner-container {
+                margin: 25px auto;
+            }
+
+            .planner-container #courseForm {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .planner-container #courseForm button {
+                grid-column: 1 / -1;
+                justify-self: end;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .planner-container #courseForm {
+                grid-template-columns: 1fr;
+            }
+
+            .planner-container #courseForm button {
+                width: 100%;
+            }
+
+            .planner-heading h1 {
+                font-size: 28px;
+            }
+
+            .planner-container .planner-card {
+                padding: 18px;
+            }
+
+            .planner-container #courseResults .course-card,
+            .planner-container #savedCourses .course-card {
+                padding: 15px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    <!-- <a href="/dashboard" class="back-button">← Back to Dashboard</a> -->
+
     <div th:replace="~{fragments/navbar :: navbar}"></div>
-    <section>
-        <h2>Find Courses</h2>
 
-        <form id="courseForm">
+    <main class="planner-container">
 
-            <label for="year">Year</label>
-            <input type="number" id="year" value="2026" required>
+        <div class="planner-heading">
+            <h1>Course Planner</h1>
+            <p>Find courses and build your weekly timetable.</p>
+        </div>
 
-            <label for="term">Term</label>
-            <select id="term">
-                <option value="fall">Fall</option>
-                <option value="spring">Spring</option>
-                <option value="summer">Summer</option>
-            </select>
+        <section class="planner-card">
 
-            <label for="department">Department</label>
-            <input type="text" id="department" value="CMPT" required>
+            <h2>Find Courses</h2>
 
-            <label for="course">Course</label>
-            <input type="text" id="course" value="276" required>
+            <p class="section-description">
+                Search for available courses and sections.
+            </p>
 
-            <button type="submit">Search</button>
-        </form>
+            <form id="courseForm">
 
-        <p id="searchStatus"></p>
+                <div class="form-group">
+                    <label for="year">Year</label>
 
-        <div id="courseResults"></div>
-    </section>
+                    <input type="number"
+                           id="year"
+                           value="2026"
+                           required>
+                </div>
 
-    <!-- Student's saved courses -->
-    <section>
-        <h2>My Selected Courses</h2>
+                <div class="form-group">
+                    <label for="term">Term</label>
 
-        <p id="savedStatus"></p>
+                    <select id="term">
+                        <option value="fall">Fall</option>
+                        <option value="spring">Spring</option>
+                        <option value="summer">Summer</option>
+                    </select>
+                </div>
 
-        <div id="savedCourses"></div>
-    </section>
+                <div class="form-group">
+                    <label for="department">Department</label>
 
-    <!-- Weekly timetable -->
-    <section>
-        <h2>Weekly Timetable</h2>
+                    <input type="text"
+                           id="department"
+                           value="CMPT"
+                           required>
+                </div>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Day</th>
-                    <th>Classes</th>
-                </tr>
-            </thead>
+                <div class="form-group">
+                    <label for="course">Course</label>
 
-            <tbody id="weeklyTimetable"></tbody>
-        </table>
-    </section>
+                    <input type="text"
+                           id="course"
+                           value="276"
+                           required>
+                </div>
 
+                <button type="submit">
+                    Search Courses
+                </button>
+
+            </form>
+
+            <p id="searchStatus" aria-live="polite"></p>
+
+            <div id="courseResults"></div>
+
+        </section>
+
+        <section class="planner-card">
+
+            <h2>My Selected Courses</h2>
+
+            <p class="section-description">
+                Manage the courses added to your timetable.
+            </p>
+
+            <p id="savedStatus" aria-live="polite"></p>
+
+            <div id="savedCourses"></div>
+
+        </section>
+
+        <section class="planner-card">
+
+            <h2>Weekly Timetable</h2>
+
+            <p class="section-description">
+                View your scheduled classes throughout the week.
+            </p>
+
+            <div class="timetable-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Scheduled Classes</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="weeklyTimetable"></tbody>
+                </table>
+
+            </div>
+
+        </section>
+    </main>
 </body>
 </html>
