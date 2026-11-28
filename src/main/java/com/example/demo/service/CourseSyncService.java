@@ -86,11 +86,6 @@ public class CourseSyncService {
 
         section = courseSectionsRepository.save(section);
 
-        // Only enrolment sections ahve detailed outlines 
-        if (!"e".equalsIgnoreCase(apiSection.classType())) {
-            continue;
-
-        }
 
         // Fetch detailed info 
         SfuCourseDetail detail = courseApiService.fetchSectionDetails(year, term, department, courseNumber, sectionName);
