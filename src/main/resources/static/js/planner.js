@@ -52,12 +52,13 @@ courseForm.addEventListener("submit", async function(event) {
             const info = document.createElement("p");
             info.textContent =
                 "Section: " + section.text +
-                " | Type: " + section.sectionCode;
+                " | Type: " + section.sectionCode +
+                " | Associated Class: " + section.associatedClass;
 
             card.append(title, info);
 
             // View schedule button
-            if (section.classType === "e") {
+            if (section.classType === "e" || section.classType === "n") {
 
                 const viewButton = document.createElement("button");
                 viewButton.textContent = "View Schedule";
