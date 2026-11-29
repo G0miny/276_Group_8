@@ -14,7 +14,16 @@ body {
     color: #222;
 }
 
-/* Navbar */
+.planner-container #courseForm {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto auto;
+}
+
+.planner-container #courseForm #clearSearch {
+    background: white;
+    color: #cc0633;
+    border: 1px solid #cc0633;
+}
+
 #navbar-container {
     margin: 0;
     padding: 0;
@@ -25,8 +34,7 @@ body {
     margin: 0;
 }
 
-/* Page Content */
-h1 {
+ h1 {
     color: #a6192e;
     margin: 25px 30px 15px;
 }
@@ -35,8 +43,7 @@ body > p {
     margin: 15px 30px;
 }
 
-/* Search Section */
-.search {
+ .search {
     background-color: white;
     border: 1px solid #ddd;
     padding: 20px;
@@ -52,8 +59,7 @@ button {
     cursor: pointer;
 }
 
-/* Course Results */
-.course-card {
+ .course-card {
     border: 1px solid #ddd;
     padding: 15px;
     margin-top: 10px;
@@ -63,8 +69,7 @@ button {
     margin-top: 0;
 }
 
-/* Mobile */
-@media (max-width: 650px) {
+ @media (max-width: 650px) {
     h1 {
         margin: 20px;
     }

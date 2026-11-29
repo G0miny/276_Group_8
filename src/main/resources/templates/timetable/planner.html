@@ -7,7 +7,7 @@
     <title>Course Planner | SFU Summit</title>
 
     <link rel="stylesheet" href="/css/planner.css?v=3">
-    <script src="/js/planner.js?v=2" defer></script>
+    <script src="/js/planner.js?v=4" defer></script>
 
     <style>
         * {
@@ -68,7 +68,7 @@
 
         .planner-container #courseForm {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) auto auto;
             gap: 15px;
             align-items: end;
             margin: 20px 0 25px;
@@ -111,7 +111,7 @@
             height: 44px;
             background: #cc0633;
             color: white;
-            border: none;
+            border: 1px solid #cc0633;
             padding: 0 20px;
             border-radius: 6px;
             font-size: 14px;
@@ -123,6 +123,18 @@
 
         .planner-container #courseForm button:hover {
             background: #a80028;
+        }
+
+        .planner-container #courseForm #clearSearch {
+            background: white;
+            color: #cc0633;
+            border: 1px solid #cc0633;
+        }
+
+        .planner-container #courseForm #clearSearch:hover {
+            background: #fce5eb;
+            color: #a80028;
+            border-color: #a80028;
         }
 
         #searchStatus,
@@ -290,8 +302,7 @@
             }
 
             .planner-container #courseForm button {
-                grid-column: 1 / -1;
-                justify-self: end;
+                width: 100%;
             }
         }
 
@@ -382,6 +393,10 @@
                     Search Courses
                 </button>
 
+                <button type="button" id="clearSearch">
+                    Clear Search
+                </button>
+
             </form>
 
             <p id="searchStatus" aria-live="polite"></p>
@@ -428,6 +443,7 @@
             </div>
 
         </section>
+
     </main>
 </body>
 </html>

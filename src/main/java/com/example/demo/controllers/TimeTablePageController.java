@@ -13,9 +13,7 @@ public class TimeTablePageController {
 
     @GetMapping("/timetable")
     public String showTimetable(HttpServletRequest request) {
-
         HttpSession session = request.getSession(false);
-
         if (session == null || session.getAttribute("loggedInUser") == null) {
 
             return "redirect:/login";
