@@ -19,6 +19,8 @@ import com.example.demo.controllers.StudentTimeTableController;
 import com.example.demo.Repository.*;
 import com.example.demo.models.*;
 import com.example.demo.service.CourseSyncService;
+import com.example.demo.models.User;
+import com.example.demo.service.TimeTableConflictService;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
