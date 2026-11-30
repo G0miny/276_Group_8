@@ -97,3 +97,49 @@ button {
     padding: 8px;
     font-weight: bold;
 }
+.generator-section,
+.today-section {
+    margin-top: 25px;
+    margin-bottom: 25px;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.generator-course {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.generator-course input {
+    padding: 8px;
+}
+
+#generatedTimetables {
+    margin-top: 20px;
+}
+
+#generatedTimetables button {
+    margin-right: 10px;
+}
+
+#generatorStatus,
+#lastClassEnd {
+    font-weight: bold;
+    margin-top: 15px;
+}
+#generatedTimetables button:last-child {
+    background-color: #198754;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#generatedTimetables button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
