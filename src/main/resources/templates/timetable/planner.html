@@ -3,122 +3,218 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/css/planner.css?v=2">
-    <script src="/js/planner.js?v=3" defer></script>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Timetable Planner</title>
+
+    <link rel="stylesheet" href="/css/planner.css?v=4">
+
+    <script src="/js/planner.js?v=5" defer></script>
 </head>
 
 <body>
-    <!-- <a href="/dashboard" class="back-button">← Back to Dashboard</a> -->
+
+    <!-- Navigation -->
     <div th:replace="~{fragments/navbar :: navbar}"></div>
-    <section>
-        <h2>Find Courses</h2>
 
-        <form id="courseForm">
+    <main class="planner-dashboard">
 
-            <label for="year">Year</label>
-            <input type="number" id="year" value="2026" required>
+        <!-- LEFT COLUMN -->
+        <div class="planner-column">
 
-            <label for="term">Term</label>
-            <select id="term">
-                <option value="fall">Fall</option>
-                <option value="spring">Spring</option>
-                <option value="summer">Summer</option>
-            </select>
+            <!-- Today's Timetable -->
+            <section class="today-section">
 
-            <label for="department">Department</label>
-            <input type="text" id="department" value="CMPT" required>
+                <h2>Today's Timetable</h2>
 
-            <label for="course">Course</label>
-            <input type="text" id="course" value="276" required>
+                <p id="todayDate"></p>
 
-            <button type="submit">Search</button>
-        </form>
+                <!-- Campus Weather -->
+                <div class="weather-card">
 
-        <p id="searchStatus"></p>
+                    <h3>SFU Burnaby Weather</h3>
 
-        <div id="courseResults"></div>
-    </section>
-    <section class="today-section">
+                    <p id="campusWeather">
+                        Loading weather...
+                    </p>
 
-        <h2>Today's Timetable</h2>
+                    <small>
+                        Weather data by
+                        <a href="https://open-meteo.com/">
+                            Open-Meteo
+                        </a>
+                    </small>
 
-        <p id="todayDate"></p>
-
-        <div id="todayClasses"></div>
-
-        <p id="lastClassEnd"></p>
-
-    </section>
-    <section class="generator-section">
-
-        <h2>Automatic Timetable Generator</h2>
-
-        <form id="generatorForm">
-
-            <label for="generatorYear">Year</label>
-            <input type="number" id="generatorYear" value="2026" required>
-
-            <label for="generatorTerm">Term</label>
-            <select id="generatorTerm">
-                <option value="spring">Spring</option>
-                <option value="summer">Summer</option>
-                <option value="fall" selected>Fall</option>
-            </select>
-
-            <h3>Requested Courses</h3>
-
-            <div id="generatorCourses">
-
-                <div class="generator-course">
-                    <input class="generator-department" placeholder="Department e.g. CMPT" required>
-
-                    <input class="generator-number" placeholder="Course e.g. 276" required>
                 </div>
 
-            </div>
+                <div id="todayClasses"></div>
 
-            <button type="button" id="addGeneratorCourse">
-                Add Another Course
-            </button>
+                <p id="lastClassEnd"></p>
 
-            <button type="submit">
-                Generate Timetables
-            </button>
+            </section>
 
-        </form>
+            <!-- Automatic Timetable Generator -->
+            <section class="generator-section">
 
-        <p id="generatorStatus"></p>
+                <h2>Automatic Timetable Generator</h2>
 
-        <div id="generatedTimetables"></div>
+                <form id="generatorForm">
 
-    </section>
-    <!-- Student's saved courses -->
-    <section>
-        <h2>My Selected Courses</h2>
+                    <label for="generatorYear">Year</label>
 
-        <p id="savedStatus"></p>
+                    <input type="number"
+                           id="generatorYear"
+                           value="2026"
+                           required>
 
-        <div id="savedCourses"></div>
-    </section>
+                    <label for="generatorTerm">Term</label>
 
-    <!-- Weekly timetable -->
-    <section>
-        <h2>Weekly Timetable</h2>
+                    <select id="generatorTerm">
 
-        <div id="conflictWarnings"></div>
+                        <option value="spring">Spring</option>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Day</th>
-                    <th>Classes</th>
-                </tr>
-            </thead>
+                        <option value="summer">Summer</option>
 
-            <tbody id="weeklyTimetable"></tbody>
-        </table>
-    </section>
+                        <option value="fall" selected>
+                            Fall
+                        </option>
+
+                    </select>
+
+                    <h3>Requested Courses</h3>
+
+                    <div id="generatorCourses">
+
+                        <div class="generator-course">
+
+                            <input class="generator-department"
+                                   placeholder="Department e.g. CMPT"
+                                   aria-label="Department"
+                                   required>
+
+                            <input class="generator-number"
+                                   placeholder="Course e.g. 276"
+                                   aria-label="Course number"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <button type="button"
+                            id="addGeneratorCourse">
+
+                        Add Another Course
+
+                    </button>
+
+                    <button type="submit">
+
+                        Generate Timetables
+
+                    </button>
+
+                </form>
+
+                <p id="generatorStatus"></p>
+
+                <div id="generatedTimetables"></div>
+
+            </section>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="planner-column">
+
+            <!-- Weekly Timetable -->
+            <section class="weekly-section">
+
+                <h2>Weekly Timetable</h2>
+
+                <div id="conflictWarnings"></div>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Classes</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="weeklyTimetable"></tbody>
+
+                </table>
+
+            </section>
+
+            <!-- Student's Saved Courses -->
+            <section class="saved-section">
+
+                <h2>My Selected Courses</h2>
+
+                <p id="savedStatus"></p>
+
+                <div id="savedCourses"></div>
+
+            </section>
+
+            <!-- Course Search -->
+            <section class="search">
+
+                <h2>Find Courses</h2>
+
+                <form id="courseForm">
+
+                    <label for="year">Year</label>
+
+                    <input type="number"
+                           id="year"
+                           value="2026"
+                           required>
+
+                    <label for="term">Term</label>
+
+                    <select id="term">
+
+                        <option value="fall">Fall</option>
+
+                        <option value="spring">Spring</option>
+
+                        <option value="summer">Summer</option>
+
+                    </select>
+
+                    <label for="department">Department</label>
+
+                    <input type="text"
+                           id="department"
+                           value="CMPT"
+                           required>
+
+                    <label for="course">Course</label>
+
+                    <input type="text"
+                           id="course"
+                           value="276"
+                           required>
+
+                    <button type="submit">Search</button>
+
+                </form>
+
+                <p id="searchStatus"></p>
+
+                <div id="courseResults"></div>
+
+            </section>
+
+        </div>
+
+    </main>
 
 </body>
 

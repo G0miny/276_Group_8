@@ -143,3 +143,54 @@ button {
     opacity: 0.5;
     cursor: default;
 }
+/* Dashboard layout */
+.planner-dashboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    max-width: 1600px;
+    margin: 20px auto;
+    padding: 0 25px;
+    align-items: start;
+}
+
+.planner-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.planner-column > section {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 0;
+}
+
+.planner-column h2 {
+    color: #a6192e;
+    margin-top: 0;
+}
+
+.planner-dashboard table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.planner-dashboard th,
+.planner-dashboard td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+    vertical-align: top;
+}
+
+/* Mobile layout */
+@media (max-width: 850px) {
+    .planner-dashboard {
+        grid-template-columns: 1fr;
+        padding: 0 15px;
+    }
+}

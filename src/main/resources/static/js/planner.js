@@ -289,7 +289,7 @@ async function loadSavedCourses() {
             savedCourses.appendChild(card);
         }
 
-        // Retrive and display timetbale conflicts 
+        // Retrive and display timetable conflicts 
         let conflicts = [];
 
         try {
@@ -327,7 +327,7 @@ async function loadConflicts() {
 
 function showConflictWarnings(conflicts) {
 
-    // Remove previud message 
+    // Remove previous message 
     conflictWarnings.replaceChildren();
 
     // Display each detected conflict 
@@ -366,7 +366,7 @@ function showWeeklyTimetable(selections, conflicts) {
 
     weeklyTimetable.replaceChildren();
 
-    const days = ["Mo", "Tu", "We", "Th", "Fr"];
+    const days = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
     for (const day of days) {
 
@@ -527,7 +527,7 @@ function showGeneratedTimetables(timetables) {
 
         card.appendChild(heading);
 
-        const days = ["Mo", "Tu", "We", "Th", "Fr"];
+        const days = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
         for (const day of days) {
 
@@ -707,117 +707,117 @@ async function loadTodayTimetable() {
         todayClasses.textContent = error.message;
     }
 }
-    // Save the selected generated timetable
-    async function saveGeneratedTimetable(timetable) {
+// Save the selected generated timetable
+async function saveGeneratedTimetable(timetable) {
 
-        const confirmed = window.confirm(
-            "Replace your current timetable with this generated timetable?"
-        );
+    const confirmed = window.confirm(
+        "Replace your current timetable with this generated timetable?"
+    );
 
-        if (!confirmed) {
-            return;
-        }
-
-        generatorStatus.textContent = "Saving timetable...";
-
-        // Retrieve currently saved sections
-        const response = await fetch("/api/my-timetable");
-
-        if (!response.ok) {
-            throw new Error("Could not retrieve saved timetable");
-        }
-
-        const existingSelections = await response.json();
-
-        // Identify sections using course and section information
-        function sectionKey(section) {
-
-            return [
-                section.year,
-                section.term.toLowerCase(),
-                section.department.toLowerCase(),
-                section.course.toUpperCase(),
-                section.section.toUpperCase()
-            ].join("-");
-        }
-
-        const generatedKeys = new Set(
-            timetable.map(sectionKey)
-        );
-
-        const existingKeys = new Set(
-            existingSelections.map(sectionKey)
-        );
-
-        try {
-
-            // Remove sections not included in the generated timetable
-            for (const selection of existingSelections) {
-
-                if (generatedKeys.has(sectionKey(selection))) {
-                    continue;
-                }
-
-                const deleteResponse = await fetch(
-                    "/api/my-timetable/" + selection.id,
-                    { method: "DELETE" }
-                );
-
-                if (!deleteResponse.ok) {
-                    throw new Error(
-                        "Could not remove " + selection.section
-                    );
-                }
-            }
-
-            // Save the new sections
-            for (const section of timetable) {
-
-                if (existingKeys.has(sectionKey(section))) {
-                    continue;
-                }
-
-                const selection = {
-                    year: section.year,
-                    term: section.term,
-                    department: section.department,
-                    course: section.course,
-                    section: section.section
-                };
-
-                const addResponse = await fetch(
-                    "/api/my-timetable", {
-
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-
-                    body: JSON.stringify(selection)
-                }
-                );
-
-                if (!addResponse.ok) {
-
-                    throw new Error(
-                        "Could not save " +
-                        section.department + " " +
-                        section.course + " " +
-                        section.section
-                    );
-                }
-            }
-
-            generatorStatus.textContent =
-                "Timetable saved successfully!";
-
-        } finally {
-
-            // Refresh both timetable views, even if saving fails
-            await loadSavedCourses();
-        }
+    if (!confirmed) {
+        return;
     }
+
+    generatorStatus.textContent = "Saving timetable...";
+
+    // Retrieve currently saved sections
+    const response = await fetch("/api/my-timetable");
+
+    if (!response.ok) {
+        throw new Error("Could not retrieve saved timetable");
+    }
+
+    const existingSelections = await response.json();
+
+    // Identify sections using course and section information
+    function sectionKey(section) {
+
+        return [
+            section.year,
+            section.term.toLowerCase(),
+            section.department.toLowerCase(),
+            section.course.toUpperCase(),
+            section.section.toUpperCase()
+        ].join("-");
+    }
+
+    const generatedKeys = new Set(
+        timetable.map(sectionKey)
+    );
+
+    const existingKeys = new Set(
+        existingSelections.map(sectionKey)
+    );
+
+    try {
+
+        // Remove sections not included in the generated timetable
+        for (const selection of existingSelections) {
+
+            if (generatedKeys.has(sectionKey(selection))) {
+                continue;
+            }
+
+            const deleteResponse = await fetch(
+                "/api/my-timetable/" + selection.id,
+                { method: "DELETE" }
+            );
+
+            if (!deleteResponse.ok) {
+                throw new Error(
+                    "Could not remove " + selection.section
+                );
+            }
+        }
+
+        // Save the new sections
+        for (const section of timetable) {
+
+            if (existingKeys.has(sectionKey(section))) {
+                continue;
+            }
+
+            const selection = {
+                year: section.year,
+                term: section.term,
+                department: section.department,
+                course: section.course,
+                section: section.section
+            };
+
+            const addResponse = await fetch(
+                "/api/my-timetable", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(selection)
+            }
+            );
+
+            if (!addResponse.ok) {
+
+                throw new Error(
+                    "Could not save " +
+                    section.department + " " +
+                    section.course + " " +
+                    section.section
+                );
+            }
+        }
+
+        generatorStatus.textContent =
+            "Timetable saved successfully!";
+
+    } finally {
+
+        // Refresh both timetable views, even if saving fails
+        await loadSavedCourses();
+    }
+}
 
 
 
@@ -825,3 +825,42 @@ async function loadTodayTimetable() {
 loadSavedCourses();
 
 
+// Retrieve weather forecast for SFU Burnaby
+async function loadWeather() {
+
+    const display = document.getElementById("campusWeather");
+
+    if (!display) return;
+
+    try {
+        const response = await fetch(
+            "https://api.open-meteo.com/v1/forecast" +
+            "?latitude=49.278&longitude=-122.919" +
+            "&current=temperature_2m" +
+            "&daily=precipitation_probability_max" +
+            "&timezone=America%2FVancouver" +
+            "&forecast_days=1"
+        );
+
+        if (!response.ok) {
+            throw new Error("Weather unavailable");
+        }
+
+        const data = await response.json();
+
+        const temperature = data.current.temperature_2m;
+        const precipitation =
+            data.daily.precipitation_probability_max[0];
+
+        display.textContent =
+            `${temperature} °C | Precipitation probability today: ` +
+            (precipitation == null
+                ? "Unavailable"
+                : `${precipitation}%`);
+
+    } catch (error) {
+        display.textContent = "Weather unavailable";
+    }
+}
+
+loadWeather();
