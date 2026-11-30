@@ -1,4 +1,3 @@
-
 const courseForm = document.getElementById("courseForm");
 const courseResults = document.getElementById("courseResults");
 const searchStatus = document.getElementById("searchStatus");
@@ -7,16 +6,42 @@ const savedCourses = document.getElementById("savedCourses");
 const savedStatus = document.getElementById("savedStatus");
 const weeklyTimetable = document.getElementById("weeklyTimetable");
 
+const clearSearch = document.getElementById("clearSearch");
+
+let searchVersion = 0;
+
+clearSearch.addEventListener("click", function() {
+
+    searchVersion++;
+
+    document.getElementById("department").value = "";
+    document.getElementById("course").value = "";
+
+    courseResults.replaceChildren();
+    searchStatus.textContent = "";
+
+    document.getElementById("department").focus();
+});
+
 
 // Search for courses
 courseForm.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
+    const currentSearch = ++searchVersion;
+
     const year = document.getElementById("year").value;
     const term = document.getElementById("term").value;
     const department = document.getElementById("department").value.trim();
     const course = document.getElementById("course").value.trim();
+
+    courseResults.replaceChildren();
+
+    if (!year || !term || !department || !course) {
+        searchStatus.textContent = "Please complete all fields.";
+        return;
+    }
 
     const params = new URLSearchParams({
         year: year,
@@ -25,7 +50,6 @@ courseForm.addEventListener("submit", async function(event) {
         course: course
     });
 
-    courseResults.replaceChildren();
     searchStatus.textContent = "Searching...";
 
     try {
@@ -37,6 +61,15 @@ courseForm.addEventListener("submit", async function(event) {
 
         const sections = await response.json();
 
+        if (currentSearch !== searchVersion) {
+            return;
+        }
+
+        if (!Array.isArray(sections) || sections.length === 0) {
+            searchStatus.textContent = "No courses found.";
+            return;
+        }
+
         searchStatus.textContent = sections.length + " sections found";
 
         for (const section of sections) {
@@ -47,12 +80,12 @@ courseForm.addEventListener("submit", async function(event) {
             const title = document.createElement("h3");
             title.textContent =
                 department.toUpperCase() + " " +
-                course + " - " + section.title;
+                course + " - " + (section.title ?? "Title unavailable");
 
             const info = document.createElement("p");
             info.textContent =
-                "Section: " + section.text +
-                " | Type: " + section.sectionCode;
+                "Section: " + (section.text ?? "Unavailable") +
+                " | Type: " + (section.sectionCode ?? "Unavailable");
 
             card.append(title, info);
 
@@ -83,7 +116,7 @@ courseForm.addEventListener("submit", async function(event) {
                         }
 
                         const detail = await response.json();
-                        const meetings = detail.courseSchedule || [];
+                        const meetings = detail?.courseSchedule || [];
 
                         scheduleInfo.replaceChildren();
 
@@ -169,7 +202,10 @@ courseForm.addEventListener("submit", async function(event) {
         }
 
     } catch (error) {
-        searchStatus.textContent = error.message;
+
+        if (currentSearch === searchVersion) {
+            searchStatus.textContent = error.message;
+        }
     }
 });
 
@@ -321,7 +357,6 @@ function showWeeklyTimetable(selections) {
         weeklyTimetable.appendChild(row);
     }
 }
-
 
 // Load the student's timetable when the page opens
 loadSavedCourses();
