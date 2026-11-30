@@ -385,10 +385,11 @@ public class StudentTimeTableController {
 
         // Validate request
         if (request.courses() == null
+                || request.courses() == null
                 || request.courses().isEmpty()
                 || request.term() == null
                 || request.term().isBlank()
-                || request.year() <= 0
+                || request.year() < 2000
                 || request.maxResults() <= 0
                 || request.maxResults() > 20) {
 
@@ -400,7 +401,7 @@ public class StudentTimeTableController {
         Map<String, List<CourseSections>> requestedCourses = new HashMap<>();
 
         int year = request.year();
-        String term = request.term().trim().toLowerCase();
+        String term = request.term().trim().toLowerCase(Locale.ROOT);
 
         // Retrieve all sections for each requested course
         for (RequestedCourse requested : request.courses()) {
@@ -416,7 +417,7 @@ public class StudentTimeTableController {
                         "Invalid course");
             }
 
-            String department = requested.department().trim().toLowerCase();
+            String department = requested.department().trim().toLowerCase(Locale.ROOT);
 
             String courseNumber = requested.course().trim().toUpperCase(Locale.ROOT);
 
