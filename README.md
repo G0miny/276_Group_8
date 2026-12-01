@@ -10,6 +10,8 @@ Render: https://cmpt276g8-d9jl.onrender.com
 
 Map feature: https://cmpt276g8-d9jl.onrender.com/map 
 
+Using Leaflet api for implementing map pathfinder feature.
+
 (Will make some button or map icon in main page)
  - directs to "/map" page when user clicked
 

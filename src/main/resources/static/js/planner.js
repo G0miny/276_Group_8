@@ -1,4 +1,3 @@
-
 const courseForm = document.getElementById("courseForm");
 const courseResults = document.getElementById("courseResults");
 const searchStatus = document.getElementById("searchStatus");
@@ -7,6 +6,8 @@ const savedCourses = document.getElementById("savedCourses");
 const savedStatus = document.getElementById("savedStatus");
 const weeklyTimetable = document.getElementById("weeklyTimetable");
 const conflictWarnings = document.getElementById("conflictWarnings");
+
+const clearSearch = document.getElementById("clearSearch");
 
 const generatorForm = document.getElementById("generatorForm");
 const generatorCourses = document.getElementById("generatorCourses");
@@ -18,15 +19,40 @@ const todayDate = document.getElementById("todayDate");
 const todayClasses = document.getElementById("todayClasses");
 const lastClassEnd = document.getElementById("lastClassEnd");
 
+let searchVersion = 0;
+
+clearSearch.addEventListener("click", function() {
+
+    searchVersion++;
+
+    document.getElementById("department").value = "";
+    document.getElementById("course").value = "";
+
+    courseResults.replaceChildren();
+    searchStatus.textContent = "";
+
+    document.getElementById("department").focus();
+});
+
+
 // Search for courses
 courseForm.addEventListener("submit", async function (event) {
 
     event.preventDefault();
 
+    const currentSearch = ++searchVersion;
+
     const year = document.getElementById("year").value;
     const term = document.getElementById("term").value;
     const department = document.getElementById("department").value.trim();
     const course = document.getElementById("course").value.trim();
+
+    courseResults.replaceChildren();
+
+    if (!year || !term || !department || !course) {
+        searchStatus.textContent = "Please complete all fields.";
+        return;
+    }
 
     const params = new URLSearchParams({
         year: year,
@@ -35,7 +61,6 @@ courseForm.addEventListener("submit", async function (event) {
         course: course
     });
 
-    courseResults.replaceChildren();
     searchStatus.textContent = "Searching...";
 
     try {
@@ -47,6 +72,15 @@ courseForm.addEventListener("submit", async function (event) {
 
         const sections = await response.json();
 
+        if (currentSearch !== searchVersion) {
+            return;
+        }
+
+        if (!Array.isArray(sections) || sections.length === 0) {
+            searchStatus.textContent = "No courses found.";
+            return;
+        }
+
         searchStatus.textContent = sections.length + " sections found";
 
         for (const section of sections) {
@@ -57,13 +91,13 @@ courseForm.addEventListener("submit", async function (event) {
             const title = document.createElement("h3");
             title.textContent =
                 department.toUpperCase() + " " +
-                course + " - " + section.title;
+                course + " - " + (section.title ?? "Title unavailable");
 
             const info = document.createElement("p");
             info.textContent =
-                "Section: " + section.text +
-                " | Type: " + section.sectionCode +
-                " | Associated Class: " + section.associatedClass;
+                "Section: " + (section.text ?? "Unavailable") +
+                " | Type: " + (section.sectionCode ?? "Unavailable") +
+                " | Associated Class: " + (section.associatedClass ?? "Unavailable");
 
             card.append(title, info);
 
@@ -94,7 +128,7 @@ courseForm.addEventListener("submit", async function (event) {
                         }
 
                         const detail = await response.json();
-                        const meetings = detail.courseSchedule || [];
+                        const meetings = detail?.courseSchedule || [];
 
                         scheduleInfo.replaceChildren();
 
@@ -180,7 +214,10 @@ courseForm.addEventListener("submit", async function (event) {
         }
 
     } catch (error) {
-        searchStatus.textContent = error.message;
+
+        if (currentSearch === searchVersion) {
+            searchStatus.textContent = error.message;
+        }
     }
 });
 
@@ -820,12 +857,9 @@ async function saveGeneratedTimetable(timetable) {
 }
 
 
-
 // Load the student's timetable when the page opens
 loadSavedCourses();
 
-
-// Retrieve weather forecast for SFU Burnaby
 async function loadWeather() {
 
     const display = document.getElementById("campusWeather");
@@ -848,15 +882,11 @@ async function loadWeather() {
 
         const data = await response.json();
 
-        const temperature = data.current.temperature_2m;
-        const precipitation =
-            data.daily.precipitation_probability_max[0];
-
         display.textContent =
-            `${temperature} °C | Precipitation probability today: ` +
-            (precipitation == null
-                ? "Unavailable"
-                : `${precipitation}%`);
+            data.current.temperature_2m + " °C | " +
+            "Maximum precipitation probability today: " +
+            (data.daily.precipitation_probability_max[0] ?? "Unavailable") +
+            (data.daily.precipitation_probability_max[0] == null ? "" : "%");
 
     } catch (error) {
         display.textContent = "Weather unavailable";
