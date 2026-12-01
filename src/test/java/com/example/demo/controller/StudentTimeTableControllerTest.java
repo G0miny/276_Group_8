@@ -19,231 +19,231 @@ import com.example.demo.controllers.StudentTimeTableController;
 import com.example.demo.Repository.*;
 import com.example.demo.models.*;
 import com.example.demo.service.CourseSyncService;
+import com.example.demo.service.TimeTableConflictService;
+import com.example.demo.service.TimeTableGeneratorService;
+import com.example.demo.service.TodayTimetableService;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 public class StudentTimeTableControllerTest {
 
-    @InjectMocks
-    private StudentTimeTableController controller;
+        @InjectMocks
+        private StudentTimeTableController controller;
 
-    @Mock
-    private UserRepository userRepository;
+        @Mock
+        private UserRepository userRepository;
 
-    @Mock
-    private StudentCourseSelectionRepository selectionRepository;
+        @Mock
+        private StudentCourseSelectionRepository selectionRepository;
 
-    @Mock
-    private CourseRepository courseRepository;
+        @Mock
+        private CourseRepository courseRepository;
 
-    @Mock
-    private CourseSectionsRepository courseSectionsRepository;
+        @Mock
+        private CourseSectionsRepository courseSectionsRepository;
 
-    @Mock
-    private SectionsSessionRepository sessionRepository;
+        @Mock
+        private SectionsSessionRepository sessionRepository;
 
-    @Mock
-    private CourseSyncService courseSyncService;
+        @Mock
+        private CourseSyncService courseSyncService;
 
+        @Mock
+        private TimeTableConflictService conflictService;
 
-    private MockHttpSession loggedIn() {
+        @Mock
+        private TimeTableGeneratorService generatorService;
 
-        User user = mock(User.class);
-        when(user.getUid()).thenReturn(1L);
+        @Mock
+        private TodayTimetableService todayService;
 
-        when(userRepository.findById(1L))
-                .thenReturn(Optional.of(user));
+        private MockHttpSession loggedIn() {
 
-        MockHttpSession session = new MockHttpSession();
-        session.setAttribute("loggedInUser", user);
+                User user = mock(User.class);
+                when(user.getUid()).thenReturn(1L);
 
-        return session;
-    }
+                when(userRepository.findById(1L))
+                                .thenReturn(Optional.of(user));
 
+                MockHttpSession session = new MockHttpSession();
+                session.setAttribute("loggedInUser", user);
 
-     private StudentTimeTableController.SelectionRequest request() {
+                return session;
+        }
 
-        return new StudentTimeTableController.SelectionRequest(
-                2026, "fall", "cmpt", "276", "D100");
-    }
+        private StudentTimeTableController.SelectionRequest request() {
 
+                return new StudentTimeTableController.SelectionRequest(
+                                2026, "fall", "cmpt", "276", "D100");
+        }
 
-     private CourseSections setupSection(Course course) {
-        CourseSections section = mock(CourseSections.class);
-        when(courseRepository
-                .findByYearAndTermAndDepartmentAndCourseNumber(
-                        2026, "fall", "cmpt", "276"))
-                .thenReturn(Optional.of(course));
+        private CourseSections setupSection(Course course) {
+                CourseSections section = mock(CourseSections.class);
+                when(courseRepository
+                                .findByYearAndTermAndDepartmentAndCourseNumber(
+                                                2026, "fall", "cmpt", "276"))
+                                .thenReturn(Optional.of(course));
 
-        when(courseSectionsRepository
-                .findByCourseAndSection(course, "D100"))
-                .thenReturn(Optional.of(section));
+                when(courseSectionsRepository
+                                .findByCourseAndSection(course, "D100"))
+                                .thenReturn(Optional.of(section));
 
-        return section;
-    }
+                return section;
+        }
 
+        @Test
+        void testNotLoggedIn() {
 
-    @Test
-    void testNotLoggedIn() {
+                MockHttpSession session = new MockHttpSession();
 
-        MockHttpSession session = new MockHttpSession();
+                ResponseStatusException error = assertThrows(
+                                ResponseStatusException.class,
+                                () -> controller.getMyTimetable(session));
 
-        ResponseStatusException error = assertThrows(
-                ResponseStatusException.class,
-                () -> controller.getMyTimetable(session)
-        );
+                assertEquals(401, error.getStatusCode().value());
+        }
 
-        assertEquals(401, error.getStatusCode().value());
-    }
+        @Test
+        void testEmptyTimetable() {
 
+                MockHttpSession session = loggedIn();
 
-    @Test
-    void testEmptyTimetable() {
+                when(selectionRepository.findByUser_Uid(1L))
+                                .thenReturn(List.of());
 
-        MockHttpSession session = loggedIn();
+                var result = controller.getMyTimetable(session);
 
-        when(selectionRepository.findByUser_Uid(1L))
-                .thenReturn(List.of());
+                assertTrue(result.isEmpty());
+        }
 
-        var result = controller.getMyTimetable(session);
+        @Test
+        void testAddSection() {
+                MockHttpSession session = loggedIn();
 
-        assertTrue(result.isEmpty());
-    }
+                Course course = mock(Course.class);
+                CourseSections section = setupSection(course);
 
-    @Test
-    void testAddSection() {
-        MockHttpSession session = loggedIn();
+                when(section.getId()).thenReturn(10L);
+                when(section.getSectionCode()).thenReturn("LEC");
+                when(section.getCourse()).thenReturn(course);
+                when(section.getSection()).thenReturn("D100");
 
-        Course course = mock(Course.class);
-        CourseSections section = setupSection(course);
+                when(selectionRepository.findByUser_Uid(1L))
+                                .thenReturn(List.of());
 
-        when(section.getId()).thenReturn(10L);
-        when(section.getSectionCode()).thenReturn("LEC");
-        when(section.getCourse()).thenReturn(course);
-        when(section.getSection()).thenReturn("D100");
+                when(sessionRepository.findBySection(section))
+                                .thenReturn(List.of());
 
-        when(selectionRepository.findByUser_Uid(1L))
-                .thenReturn(List.of());
+                when(selectionRepository.save(any(StudentCourseSelection.class)))
+                                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        when(sessionRepository.findBySection(section))
-                .thenReturn(List.of());
+                var result = controller.addSection(request(), session);
 
-        when(selectionRepository.save(any(StudentCourseSelection.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+                assertEquals("D100", result.section());
 
-        var result = controller.addSection(request(), session);
+                verify(selectionRepository)
+                                .save(any(StudentCourseSelection.class));
+        }
 
-        assertEquals("D100", result.section());
+        @Test
+        void testDuplicateSection() {
 
-        verify(selectionRepository)
-                .save(any(StudentCourseSelection.class));
-    }
+                MockHttpSession session = loggedIn();
 
-    @Test
-    void testDuplicateSection() {
+                Course course = mock(Course.class);
+                CourseSections section = setupSection(course);
 
-        MockHttpSession session = loggedIn();
+                when(section.getId()).thenReturn(10L);
 
-        Course course = mock(Course.class);
-        CourseSections section = setupSection(course);
+                when(selectionRepository
+                                .existsByUser_UidAndSection_Id(1L, 10L))
+                                .thenReturn(true);
 
-        when(section.getId()).thenReturn(10L);
+                ResponseStatusException error = assertThrows(
+                                ResponseStatusException.class,
+                                () -> controller.addSection(request(), session));
 
-        when(selectionRepository
-                .existsByUser_UidAndSection_Id(1L, 10L))
-                .thenReturn(true);
+                assertEquals(409, error.getStatusCode().value());
 
-        ResponseStatusException error = assertThrows(
-                ResponseStatusException.class,
-                () -> controller.addSection(request(), session)
-        );
+                verify(selectionRepository, never()).save(any());
+        }
 
-        assertEquals(409, error.getStatusCode().value());
+        @Test
+        void testDuplicateLecture() {
+                MockHttpSession session = loggedIn();
 
-        verify(selectionRepository, never()).save(any());
-    }
+                Course course = mock(Course.class);
+                CourseSections section = setupSection(course);
 
+                when(course.getId()).thenReturn(100L);
+                when(section.getId()).thenReturn(10L);
+                when(section.getSectionCode()).thenReturn("LEC");
 
-    @Test
-    void testDuplicateLecture() {
-        MockHttpSession session = loggedIn();
+                CourseSections existingSection = mock(CourseSections.class);
 
-        Course course = mock(Course.class);
-        CourseSections section = setupSection(course);
+                StudentCourseSelection existingSelection = mock(StudentCourseSelection.class);
 
-        when(course.getId()).thenReturn(100L);
-        when(section.getId()).thenReturn(10L);
-        when(section.getSectionCode()).thenReturn("LEC");
+                when(existingSelection.getSection())
+                                .thenReturn(existingSection);
 
-        CourseSections existingSection = mock(CourseSections.class);
+                when(existingSection.getCourse())
+                                .thenReturn(course);
 
-        StudentCourseSelection existingSelection =
-                mock(StudentCourseSelection.class);
+                when(existingSection.getSectionCode())
+                                .thenReturn("LEC");
 
-        when(existingSelection.getSection())
-                .thenReturn(existingSection);
+                when(selectionRepository.findByUser_Uid(1L))
+                                .thenReturn(List.of(existingSelection));
 
-        when(existingSection.getCourse())
-                .thenReturn(course);
+                ResponseStatusException error = assertThrows(
+                                ResponseStatusException.class,
+                                () -> controller.addSection(request(), session));
 
-        when(existingSection.getSectionCode())
-                .thenReturn("LEC");
+                assertEquals(409, error.getStatusCode().value());
 
-        when(selectionRepository.findByUser_Uid(1L))
-                .thenReturn(List.of(existingSelection));
+                verify(selectionRepository, never()).save(any());
+        }
 
-        ResponseStatusException error = assertThrows(
-                ResponseStatusException.class,
-                () -> controller.addSection(request(), session)
-        );
+        @Test
+        void testRemoveSection() {
+                MockHttpSession session = loggedIn();
 
-        assertEquals(409, error.getStatusCode().value());
+                User owner = mock(User.class);
+                StudentCourseSelection selection = mock(StudentCourseSelection.class);
 
-        verify(selectionRepository, never()).save(any());
-    }
+                when(owner.getUid()).thenReturn(1L);
+                when(selection.getUser()).thenReturn(owner);
 
-    @Test
-    void testRemoveSection() {
-        MockHttpSession session = loggedIn();
+                when(selectionRepository.findById(5L))
+                                .thenReturn(Optional.of(selection));
 
-        User owner = mock(User.class);
-        StudentCourseSelection selection =
-                mock(StudentCourseSelection.class);
+                controller.removeSection(5L, session);
 
-        when(owner.getUid()).thenReturn(1L);
-        when(selection.getUser()).thenReturn(owner);
+                verify(selectionRepository).delete(selection);
+        }
 
-        when(selectionRepository.findById(5L))
-                .thenReturn(Optional.of(selection));
+        @Test
+        void testRemoveOtherStudentSection() {
 
-        controller.removeSection(5L, session);
+                MockHttpSession session = loggedIn();
+                User otherStudent = mock(User.class);
+                StudentCourseSelection selection = mock(StudentCourseSelection.class);
 
-        verify(selectionRepository).delete(selection);
-    }
+                when(otherStudent.getUid()).thenReturn(2L);
+                when(selection.getUser()).thenReturn(otherStudent);
 
-    @Test
-    void testRemoveOtherStudentSection() {
+                when(selectionRepository.findById(5L))
+                                .thenReturn(Optional.of(selection));
 
-        MockHttpSession session = loggedIn();
-        User otherStudent = mock(User.class);
-        StudentCourseSelection selection =
-                mock(StudentCourseSelection.class);
+                ResponseStatusException error = assertThrows(
+                                ResponseStatusException.class,
+                                () -> controller.removeSection(5L, session));
 
-        when(otherStudent.getUid()).thenReturn(2L);
-        when(selection.getUser()).thenReturn(otherStudent);
-
-        when(selectionRepository.findById(5L))
-                .thenReturn(Optional.of(selection));
-
-        ResponseStatusException error = assertThrows(
-                ResponseStatusException.class,
-                () -> controller.removeSection(5L, session)
-        );
-
-        assertEquals(404, error.getStatusCode().value());
-        verify(selectionRepository, never()).delete(any());
-    }
+                assertEquals(404, error.getStatusCode().value());
+                verify(selectionRepository, never()).delete(any());
+        }
 }

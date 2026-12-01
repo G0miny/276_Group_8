@@ -7,7 +7,7 @@
     <title>Course Planner | SFU Summit</title>
 
     <link rel="stylesheet" href="/css/planner.css?v=3">
-    <script src="/js/planner.js?v=4" defer></script>
+    <script src="/js/planner.js?v=5" defer></script>
 
     <style>
         * {
@@ -68,7 +68,7 @@
 
         .planner-container #courseForm {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr)) auto auto;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 15px;
             align-items: end;
             margin: 20px 0 25px;
@@ -328,11 +328,23 @@
                 padding: 15px;
             }
         }
+
+        .planner-container .planner-dashboard {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .planner-column {
+            min-width: 0;
+        }
     </style>
 </head>
 
 <body>
 
+    <!-- Navigation -->
     <div th:replace="~{fragments/navbar :: navbar}"></div>
 
     <main class="planner-container">
@@ -342,108 +354,231 @@
             <p>Find courses and build your weekly timetable.</p>
         </div>
 
-        <section class="planner-card">
+        <div class="planner-dashboard">
 
-            <h2>Find Courses</h2>
+            <!-- LEFT COLUMN -->
+            <div class="planner-column">
 
-            <p class="section-description">
-                Search for available courses and sections.
-            </p>
+                <!-- Today's Timetable -->
+                <section class="today-section planner-card">
 
-            <form id="courseForm">
+                    <h2>Today's Timetable</h2>
 
-                <div class="form-group">
-                    <label for="year">Year</label>
+                    <p id="todayDate"></p>
 
-                    <input type="number"
-                           id="year"
-                           value="2026"
-                           required>
-                </div>
+                    <!-- Campus Weather -->
+                    <div class="weather-card">
 
-                <div class="form-group">
-                    <label for="term">Term</label>
+                        <h3>SFU Burnaby Weather</h3>
 
-                    <select id="term">
-                        <option value="fall">Fall</option>
-                        <option value="spring">Spring</option>
-                        <option value="summer">Summer</option>
-                    </select>
-                </div>
+                        <p id="campusWeather">
+                            Loading weather...
+                        </p>
 
-                <div class="form-group">
-                    <label for="department">Department</label>
+                        <small>
+                            Weather data by
+                            <a href="https://open-meteo.com/">
+                                Open-Meteo
+                            </a>
+                        </small>
 
-                    <input type="text"
-                           id="department"
-                           value="CMPT"
-                           required>
-                </div>
+                    </div>
 
-                <div class="form-group">
-                    <label for="course">Course</label>
+                    <div id="todayClasses"></div>
 
-                    <input type="text"
-                           id="course"
-                           value="276"
-                           required>
-                </div>
+                    <p id="lastClassEnd"></p>
 
-                <button type="submit">
-                    Search Courses
-                </button>
+                </section>
 
-                <button type="button" id="clearSearch">
-                    Clear Search
-                </button>
+                <!-- Automatic Timetable Generator -->
+                <section class="generator-section planner-card">
 
-            </form>
+                    <h2>Automatic Timetable Generator</h2>
 
-            <p id="searchStatus" aria-live="polite"></p>
+                    <form id="generatorForm">
 
-            <div id="courseResults"></div>
+                        <label for="generatorYear">Year</label>
 
-        </section>
+                        <input type="number"
+                               id="generatorYear"
+                               value="2026"
+                               required>
 
-        <section class="planner-card">
+                        <label for="generatorTerm">Term</label>
 
-            <h2>My Selected Courses</h2>
+                        <select id="generatorTerm">
 
-            <p class="section-description">
-                Manage the courses added to your timetable.
-            </p>
+                            <option value="spring">Spring</option>
 
-            <p id="savedStatus" aria-live="polite"></p>
+                            <option value="summer">Summer</option>
 
-            <div id="savedCourses"></div>
+                            <option value="fall" selected>Fall</option>
 
-        </section>
+                        </select>
 
-        <section class="planner-card">
+                        <h3>Requested Courses</h3>
 
-            <h2>Weekly Timetable</h2>
+                        <div id="generatorCourses">
 
-            <p class="section-description">
-                View your scheduled classes throughout the week.
-            </p>
+                            <div class="generator-course">
 
-            <div class="timetable-wrapper">
+                                <input class="generator-department"
+                                       placeholder="Department e.g. CMPT"
+                                       aria-label="Department"
+                                       required>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Day</th>
-                            <th>Scheduled Classes</th>
-                        </tr>
-                    </thead>
+                                <input class="generator-number"
+                                       placeholder="Course e.g. 276"
+                                       aria-label="Course number"
+                                       required>
 
-                    <tbody id="weeklyTimetable"></tbody>
-                </table>
+                            </div>
+
+                        </div>
+
+                        <button type="button" id="addGeneratorCourse">
+                            Add Another Course
+                        </button>
+
+                        <button type="submit">
+                            Generate Timetables
+                        </button>
+
+                    </form>
+
+                    <p id="generatorStatus"></p>
+
+                    <div id="generatedTimetables"></div>
+
+                </section>
 
             </div>
 
-        </section>
+            <!-- RIGHT COLUMN -->
+            <div class="planner-column">
+
+                <!-- Weekly Timetable -->
+                <section class="weekly-section planner-card">
+
+                    <h2>Weekly Timetable</h2>
+
+                    <p class="section-description">
+                        View your scheduled classes throughout the week.
+                    </p>
+
+                    <div id="conflictWarnings"></div>
+
+                    <div class="timetable-wrapper">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Scheduled Classes</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="weeklyTimetable"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+                <!-- Student's Saved Courses -->
+                <section class="saved-section planner-card">
+
+                    <h2>My Selected Courses</h2>
+
+                    <p class="section-description">
+                        Manage the courses added to your timetable.
+                    </p>
+
+                    <p id="savedStatus" aria-live="polite"></p>
+
+                    <div id="savedCourses"></div>
+
+                </section>
+
+                <!-- Course Search -->
+                <section class="planner-card search">
+
+                    <h2>Find Courses</h2>
+
+                    <p class="section-description">
+                        Search for available courses and sections.
+                    </p>
+
+                    <form id="courseForm">
+
+                        <div class="form-group">
+
+                            <label for="year">Year</label>
+
+                            <input type="number"
+                                   id="year"
+                                   value="2026"
+                                   required>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="term">Term</label>
+
+                            <select id="term">
+                                <option value="fall">Fall</option>
+                                <option value="spring">Spring</option>
+                                <option value="summer">Summer</option>
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="department">Department</label>
+
+                            <input type="text"
+                                   id="department"
+                                   value="CMPT"
+                                   required>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="course">Course</label>
+
+                            <input type="text"
+                                   id="course"
+                                   value="276"
+                                   required>
+
+                        </div>
+
+                        <button type="submit">
+                            Search Courses
+                        </button>
+
+                        <button type="button" id="clearSearch">
+                            Clear Search
+                        </button>
+
+                    </form>
+
+                    <p id="searchStatus" aria-live="polite"></p>
+
+                    <div id="courseResults"></div>
+
+                </section>
+
+            </div>
+
+        </div>
 
     </main>
+
 </body>
 </html>
